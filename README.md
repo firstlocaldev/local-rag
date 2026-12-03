@@ -34,7 +34,7 @@ If nothing in the folder matches, `ask` says it could not find an answer and doe
 | `timeoutMs` | embedder, chat | 60000 | Per request. |
 | `batchSize` | embedder | 32 | Texts per embeddings request. |
 | `store` | `createRag` | memory | `memoryStore()`, `jsonFileStore(file)` or your own object implementing `Store`. |
-| `chunk.size` / `chunk.overlap` | `createRag` | 800 / 100 | Characters per chunk; shared characters when a long paragraph is split. |
+| `chunk.size` / `chunk.overlap` | `createRag` | 800 / 100 | Characters per chunk; shared characters when a long paragraph is split (overlap must be below half of size). |
 | `maxFileBytes` | `createRag` | 1 MiB | Bigger files are skipped. |
 | `minScore` | `createRag` | 0.3 | Matches below this cosine score are not used for answers. Models differ; tune it. |
 | `topK` | `createRag` | 5 | Chunks given to the chat model. |
@@ -46,7 +46,8 @@ Swap any part: `Embedder` is `{ embed(texts) }`, `ChatModel` is `{ complete(mess
 - Only `.md` and `.txt`. Folders starting with `.` and `node_modules` are skipped.
 - Links are never followed, and nothing outside the folder you pass is read. Skipped files are listed in the result of `index` with a reason (`symlink`, `too-large`, `binary`).
 - Changed files are re-embedded, deleted files are removed from the index. One index file belongs to one folder.
-- If you change the embedding model, delete the index and build it again.
+- One index file belongs to one folder, one embedding model and one chunk setting. Using it for anything else stops with an error; use another `--store`, or delete the index and build it again.
+- `baseUrl` must not contain a password; use `apiKey`.
 
 ## Command line
 

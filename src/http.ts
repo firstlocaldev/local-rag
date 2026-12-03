@@ -19,8 +19,10 @@ export function checkServerOptions(o: ServerOptions): string {
   try {
     url = new URL(baseUrl);
   } catch {
-    throw new RagError(`baseUrl is not a valid URL: ${baseUrl}`);
+    // The text is not echoed: it may contain a password.
+    throw new RagError('baseUrl is not a valid URL (expected something like http://localhost:1234/v1)');
   }
+  if (url.username || url.password) throw new RagError('baseUrl must not contain a user name or password. Pass the key as apiKey instead.');
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new RagError(`baseUrl must start with http:// or https://, got ${url.protocol}`);
   }
@@ -40,11 +42,11 @@ export async function postJson(baseUrl: string, path: string, body: unknown, o: 
       headers,
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(o.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+      redirect: 'error', // a model server has no reason to redirect; never follow it elsewhere
     });
-  } catch (cause) {
+  } catch {
     throw new RagError(
       `Could not reach the model server at ${baseUrl}. Start LM Studio or Ollama, load the model and check baseUrl.`,
-      { cause },
     );
   }
 

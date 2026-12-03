@@ -5,6 +5,7 @@ import { RagError } from './errors';
 import { createRag, DEFAULT_MIN_SCORE } from './rag';
 import { DEFAULT_TOP_K } from './search';
 import { jsonFileStore } from './store';
+import { escapeControl } from './text';
 
 export interface Io {
   out(line: string): void;
@@ -30,11 +31,11 @@ export async function main(argv: string[], env: Record<string, string | undefine
     return await run(argv, env, io);
   } catch (e) {
     if (e instanceof RagError) {
-      io.err(e.message);
+      io.err(escapeControl(e.message));
     } else if (e instanceof UsageError) {
       io.err(`${e.message}\n\n${USAGE}`);
     } else {
-      io.err(`Unexpected error: ${(e as Error).message}`);
+      io.err(`Unexpected error: ${escapeControl((e as Error).message)}`);
     }
     return 1;
   }
@@ -84,16 +85,16 @@ async function run(argv: string[], env: Record<string, string | undefined>, io: 
 
   if (command === 'index') {
     const r = await rag.index(argument);
-    io.out(`Indexed ${argument}: added ${r.added}, updated ${r.updated}, removed ${r.removed}, unchanged ${r.unchanged}.`);
-    for (const s of r.skipped) io.out(`Skipped ${s.path} (${s.reason})`);
+    io.out(`Indexed ${escapeControl(argument)}: added ${r.added}, updated ${r.updated}, removed ${r.removed}, unchanged ${r.unchanged}.`);
+    for (const s of r.skipped) io.out(`Skipped ${escapeControl(s.path)} (${s.reason})`);
     return 0;
   }
 
   const answer = await rag.ask(argument);
-  io.out(answer.answer);
+  io.out(escapeControl(answer.answer, true));
   if (answer.sources.length > 0) {
     io.out('\nSources:');
-    for (const s of answer.sources) io.out(`  ${s.path}:${s.line}  (${s.score.toFixed(2)})`);
+    for (const s of answer.sources) io.out(`  ${escapeControl(s.path)}:${s.line}  (${s.score.toFixed(2)})`);
   }
   return 0;
 }

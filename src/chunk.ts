@@ -22,13 +22,19 @@ interface Word {
 
 const HEADING = /^#{1,6}\s/;
 
-/** Cuts text into pieces of at most `size` characters along headings and paragraphs, never inside a word. */
-export function chunk(text: string, options: ChunkOptions = {}): Chunk[] {
+/** Fills in defaults and checks the values. Overlap below half of size guarantees every piece moves forward by half a chunk or more. */
+export function resolveChunkOptions(options: ChunkOptions = {}): Required<ChunkOptions> {
   const { size = DEFAULT_CHUNK_SIZE, overlap = DEFAULT_CHUNK_OVERLAP } = options;
   if (!Number.isInteger(size) || size < 1) throw new RagError(`chunk size must be an integer >= 1, got ${size}`);
-  if (!Number.isInteger(overlap) || overlap < 0 || overlap >= size) {
-    throw new RagError(`chunk overlap must be an integer from 0 to size-1 (${size - 1}), got ${overlap}`);
+  if (!Number.isInteger(overlap) || overlap < 0 || overlap >= size / 2) {
+    throw new RagError(`chunk overlap must be an integer from 0 to less than half of size (size ${size}), got ${overlap}`);
   }
+  return { size, overlap };
+}
+
+/** Cuts text into pieces of at most `size` characters along headings and paragraphs, never inside a word. */
+export function chunk(text: string, options: ChunkOptions = {}): Chunk[] {
+  const { size, overlap } = resolveChunkOptions(options);
 
   const out: Chunk[] = [];
   let pending: { text: string; line: number } | undefined;
@@ -114,7 +120,16 @@ function stepBack(words: Word[], start: number, end: number, overlap: number): n
 
 function cutWord(word: string, size: number): string[] {
   if (word.length <= size) return [word];
+  // Cut between code points, so an emoji is never torn in half.
   const parts: string[] = [];
-  for (let i = 0; i < word.length; i += size) parts.push(word.slice(i, i + size));
+  let current = '';
+  for (const point of word) {
+    if (current && current.length + point.length > size) {
+      parts.push(current);
+      current = '';
+    }
+    current += point;
+  }
+  if (current) parts.push(current);
   return parts;
 }

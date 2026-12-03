@@ -235,13 +235,6 @@ describe('ask', () => {
     expect(chat.calls).toHaveLength(0);
   });
 
-  it('does the same for an empty store', async () => {
-    const chat = fakeChat('x');
-    const r = await setup(chat).rag.ask('anything');
-    expect(r.found).toBe(false);
-    expect(chat.calls).toHaveLength(0);
-  });
-
   it('treats an empty model reply as not found', async () => {
     const { rag } = setup(fakeChat('   \n'));
     await rag.index(root);
@@ -271,6 +264,7 @@ describe('ask', () => {
 
   it('requires a chat model', async () => {
     const { rag } = setup();
+    await rag.index(root);
     await expect(rag.ask('x')).rejects.toThrow(/chat/i);
   });
 });

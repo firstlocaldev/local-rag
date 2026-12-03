@@ -3,6 +3,7 @@ import type { ChunkOptions } from './chunk';
 import { indexFolder } from './indexer';
 import { DEFAULT_TOP_K, searchChunks } from './search';
 import { memoryStore } from './store';
+import { RagError } from './errors';
 import type { AskResult, ChatModel, Embedder, Hit, IndexResult, Store } from './types';
 
 export interface RagOptions {
@@ -38,6 +39,8 @@ export function createRag(options: RagOptions): Rag {
     index: (dir) => indexFolder(dir, { embedder, store, chunk: options.chunk, maxFileBytes: options.maxFileBytes }),
     search: (query, k = DEFAULT_TOP_K) => searchChunks(query, k, embedder, store),
     async ask(query) {
+      if (!chat) throw new RagError('ask() needs a chat model: pass `chat` (for example openAICompatibleChat) to createRag.');
+      if ((await store.allChunks()).length === 0) throw new RagError('The index is empty, run `local-rag index <dir>` first.');
       const hits = await searchChunks(query, topK, embedder, store);
       return answerFromHits(query, hits.filter((h) => h.score >= minScore), chat);
     },

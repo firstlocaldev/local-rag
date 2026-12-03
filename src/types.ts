@@ -12,6 +12,8 @@ export interface StoredChunk extends Chunk {
 }
 
 export interface Embedder {
+  /** Model name. Saved in the index so another model cannot be mixed in. */
+  id?: string;
   /** One vector per text, in the same order. */
   embed(texts: string[]): Promise<number[][]>;
 }
@@ -25,7 +27,18 @@ export interface ChatModel {
   complete(messages: Message[]): Promise<string>;
 }
 
+/** What an index was built from; it must match on every `index` run. */
+export interface IndexMeta {
+  /** Real path of the indexed folder. */
+  root: string;
+  model?: string;
+  size: number;
+  overlap: number;
+}
+
 export interface Store {
+  getMeta(): Promise<IndexMeta | undefined>;
+  setMeta(meta: IndexMeta): Promise<void>;
   /** Indexed files: relative path -> content hash. */
   listFiles(): Promise<Map<string, string>>;
   replaceFile(path: string, hash: string, chunks: StoredChunk[]): Promise<void>;

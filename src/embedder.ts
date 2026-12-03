@@ -36,6 +36,7 @@ export function openAICompatibleEmbedder(options: EmbedderOptions): Embedder {
   }
 
   return {
+    id: options.model,
     async embed(texts) {
       const out: number[][] = [];
       for (let i = 0; i < texts.length; i += batchSize) out.push(...(await embedBatch(texts.slice(i, i + batchSize))));
