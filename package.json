@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "description": "Ask questions about your own markdown and text files, fully locally: chunks, embeddings and answers come from a model running on your machine.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/firstlocaldev/local-rag.git"
+  },
+  "homepage": "https://github.com/firstlocaldev/local-rag#readme",
+  "bugs": {
+    "url": "https://github.com/firstlocaldev/local-rag/issues"
+  },
   "author": "firstlocaldev",
   "type": "module",
   "sideEffects": false,
@@ -45,6 +53,7 @@
   ],
   "scripts": {
     "build": "tsup",
+    "prepare": "tsup",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

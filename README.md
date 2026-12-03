@@ -1,9 +1,21 @@
 # local-rag
 
-Ask questions about your own markdown and text files, and keep everything on your machine.
-local-rag cuts a folder of `.md` / `.txt` files into pieces, turns them into embeddings with a model you run yourself
-(LM Studio, Ollama, llama.cpp), finds the pieces closest to your question, and lets a local chat model answer from them,
-with `file:line` sources. Nothing is sent to the cloud. No runtime dependencies.
+[![CI](https://github.com/firstlocaldev/local-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/firstlocaldev/local-rag/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![version](https://img.shields.io/badge/version-0.1.0-informational)
+
+Ask questions about your own markdown and text files without sending a byte to the cloud.
+The tool splits a folder of `.md` / `.txt` files into chunks, embeds them with a model you host yourself
+(LM Studio, Ollama, llama.cpp), picks the chunks closest to your question and has a local chat model answer from them,
+citing `file:line`. No runtime dependencies.
+
+## Install
+
+```sh
+npm install github:firstlocaldev/local-rag
+```
+
+The package is built on install (`prepare` runs `tsup`). It is not published to the npm registry.
 
 ## Example
 
@@ -58,6 +70,16 @@ export LOCAL_RAG_CHAT_MODEL=qwen2.5-7b-instruct
 npx local-rag index ./docs
 npx local-rag ask "How do I add a referral link?"
 ```
+
+`index` prints a summary and lists what it skipped (real output; the embedding server was a stand-in here, so no answer is shown):
+
+```
+$ npx local-rag index ./docs
+Indexed ./docs: added 2, updated 0, removed 0, unchanged 0.
+Skipped blob.txt (binary)
+```
+
+`ask` prints the answer, then a `Sources:` list with `path:line  (score)`.
 
 Options: `--embed-model`, `--chat-model`, `--base-url` (or the `LOCAL_RAG_*` variables), `--store` (default `.local-rag/index.json`), `--top-k`, `--min-score`.
 An API key, if needed, is read from `LOCAL_RAG_API_KEY` only.
